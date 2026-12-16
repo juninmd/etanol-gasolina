@@ -1,5 +1,5 @@
 module.exports = {
-  preset: 'react-native',
+  preset: 'jest-expo',
   transformIgnorePatterns: [
     'node_modules/(?!(.pnpm|jest-?native|react-native|@react-native|@react-native-community|expo|@expo))',
   ],

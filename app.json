@@ -5,11 +5,6 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0a7d3b"
-    },
     "updates": {
       "fallbackToCacheTimeout": 0
     },
@@ -30,7 +25,7 @@
       ],
       "package": "com.etanol.gasolina",
       "versionCode": 1,
-      "targetSdkVersion": 34
+      "targetSdkVersion": 36
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -40,12 +35,22 @@
         "expo-build-properties",
         {
           "android": {
-            "compileSdkVersion": 34,
-            "targetSdkVersion": 34,
-            "buildToolsVersion": "34.0.0"
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "37.0.0"
           }
         }
-      ]
+      ],
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0a7d3b"
+        }
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "baseUrl": "/etanol-gasolina"

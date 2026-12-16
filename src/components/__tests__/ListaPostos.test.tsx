@@ -3,6 +3,9 @@ import renderer, {act} from 'react-test-renderer';
 import {Pressable, Text} from 'react-native';
 import ListaPostos from '../ListaPostos';
 
+// RN 0.88: Pressable é exportado como memo(função) e o renderer expõe a função interna.
+const PressableTipo = (Pressable as unknown as {type: React.ElementType}).type;
+
 const posto = {
   nome: 'AUTO POSTO DO ZE',
   bandeira: 'BRANCA',
@@ -36,18 +39,28 @@ describe('ListaPostos', () => {
     expect(saida).toContain('Auto Posto do Ze');
     expect(saida).toContain('Gasolina R$ 6,40 · Etanol R$ 3,90');
     expect(saida).toContain('Compensa: etanol');
-    act(() => t.root.findByType(Pressable).props.onPress());
+    act(() => t.root.findByType(PressableTipo).props.onPress());
     expect(onEscolher).toHaveBeenCalledWith(6.4, 3.9);
   });
 
   it('avisa quando a lista está indisponível ou vazia', () => {
-    const indisponivel = renderer.create(
-      <ListaPostos estado="indisponivel" onEscolher={jest.fn()} postos={[]} />,
-    );
+    let indisponivel!: renderer.ReactTestRenderer;
+    act(() => {
+      indisponivel = renderer.create(
+        <ListaPostos
+          estado="indisponivel"
+          onEscolher={jest.fn()}
+          postos={[]}
+        />,
+      );
+    });
     expect(textos(indisponivel).join('|')).toContain('indisponível');
-    const vazia = renderer.create(
-      <ListaPostos estado="ok" onEscolher={jest.fn()} postos={[]} />,
-    );
+    let vazia!: renderer.ReactTestRenderer;
+    act(() => {
+      vazia = renderer.create(
+        <ListaPostos estado="ok" onEscolher={jest.fn()} postos={[]} />,
+      );
+    });
     expect(textos(vazia).join('|')).toContain('não pesquisou');
   });
 });

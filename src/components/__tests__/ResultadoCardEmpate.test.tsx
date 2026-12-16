@@ -1,5 +1,5 @@
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer, {act} from 'react-test-renderer';
 import {Text} from 'react-native';
 import ResultadoCard from '../ResultadoCard';
 import {compararCombustiveis} from '../../lib/calculo';
@@ -16,7 +16,10 @@ describe('ResultadoCard (empate)', () => {
       precoGasolina: 7,
       precoEtanol: 4.9,
     });
-    const tree = renderer.create(<ResultadoCard resultado={resultado} />);
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ResultadoCard resultado={resultado} />);
+    });
     const texto = textos(tree);
     expect(texto).toContain('Tanto faz');
     expect(texto).not.toContain('Economia de 0,0%');
@@ -28,7 +31,10 @@ describe('ResultadoCard (empate)', () => {
       precoGasolina: 6.5,
       precoEtanol: 4.2,
     });
-    const tree = renderer.create(<ResultadoCard resultado={resultado} />);
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ResultadoCard resultado={resultado} />);
+    });
     expect(textos(tree)).toContain('Abasteça com etanol');
     expect(textos(tree)).toContain('Economia de 7,7% por km rodado.');
   });
