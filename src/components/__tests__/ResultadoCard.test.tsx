@@ -1,5 +1,5 @@
 import React from 'react';
-import renderer from 'react-test-renderer';
+import renderer, {act} from 'react-test-renderer';
 import {Text} from 'react-native';
 import ResultadoCard from '../ResultadoCard';
 import {compararCombustiveis} from '../../lib/calculo';
@@ -17,7 +17,10 @@ describe('ResultadoCard', () => {
       precoEtanol: 4.2,
       consumoEtanol: 9,
     });
-    const tree = renderer.create(<ResultadoCard resultado={resultado} />);
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ResultadoCard resultado={resultado} />);
+    });
     expect(textos(tree)).toContain('informe o consumo (km/l) dos dois');
   });
 
@@ -28,7 +31,10 @@ describe('ResultadoCard', () => {
       consumoGasolina: 12,
       consumoEtanol: 9,
     });
-    const tree = renderer.create(<ResultadoCard resultado={resultado} />);
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ResultadoCard resultado={resultado} />);
+    });
     expect(textos(tree)).not.toContain('informe o consumo');
     expect(textos(tree)).toContain('Custo por km');
   });
