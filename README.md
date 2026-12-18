@@ -12,7 +12,7 @@
 
 </div>
 
-App feito em Expo/React Native que roda em Android, iOS e web. Você escolhe estado e cidade, os campos vêm preenchidos com a média de revenda da ANP da semana, e o app compara pela regra dos 70% ou pelo custo por quilômetro quando você informa o consumo do seu carro. Também lista os postos mais baratos pesquisados na cidade.
+App feito em Expo SDK 58 / React Native 0.88 (React 19) que roda em Android, iOS e web. Você escolhe estado e cidade, os campos vêm preenchidos com a média de revenda da ANP da semana, e o app compara pela regra dos 70% ou pelo custo por quilômetro quando você informa o consumo do seu carro. Também lista os postos mais baratos pesquisados na cidade.
 
 **Índice:** [O que faz](#o-que-faz) · [Como o cálculo funciona](#como-o-cálculo-funciona) · [Dados da ANP](#dados-da-anp) · [Rodar o app](#rodar-o-app) · [Build](#build) · [Arquitetura](#arquitetura) · [Privacidade](#privacidade-e-rede) · [Testes e CI](#testes-e-ci) · [Limitações](#limitações) · [Licença](#licença)
 
@@ -87,7 +87,7 @@ O histórico é consultado por script; o app não tem tela de séries histórica
 
 ## Rodar o app
 
-Pré-requisitos: Node.js, [pnpm](https://pnpm.io) (o projeto declara `pnpm@10.34.5`) e, para builds nativos, Android SDK/Xcode.
+Pré-requisitos: Node.js 22.5+ (recomendado 22 LTS; `node:sqlite` exige 22.5+), [pnpm](https://pnpm.io) (o projeto declara `pnpm@10.34.5`) e, para builds nativos, Android SDK/Xcode.
 
 ```bash
 pnpm install
@@ -122,7 +122,7 @@ pnpm precos -- --semanas 12   # registra também as 12 semanas mais recentes no 
 
 ### Android local
 
-O `android/build.gradle` usa `compileSdkVersion 34`, `targetSdkVersion 34`, `buildToolsVersion 34.0.0`, `minSdkVersion 23` e NDK `25.1.8937393`. O wrapper do Gradle está versionado no repositório.
+Os projetos nativos em `android/` e `ios/` foram regenerados com `expo prebuild` para o SDK 58. O `app.json` define, via plugin `expo-build-properties`, `compileSdkVersion 37`, `targetSdkVersion 36` e `buildToolsVersion 37.0.0`; o wrapper usa Gradle 9.4.1.
 
 ```bash
 pnpm install
@@ -169,7 +169,7 @@ src/
     postos.ts             validação e ranking de postos
   services/
     precos.service.ts     fetch + fallback para a cópia embutida
-    postos.service.ts     fetch por UF com cache em memória
+    postos.service.ts     fetch por UF com cache e deduplicação em andamento
   theme.ts                cores claro/escuro
 
 scripts/
@@ -203,10 +203,10 @@ O fluxo é curto: `useLocalPrecos` pede os preços, preenche os campos e `App.ts
 
 ```bash
 pnpm test     # Jest
-pnpm lint     # ESLint
+pnpm lint     # ESLint (config flat em eslint.config.js)
 ```
 
-A suíte cobre cálculo, validação de preços, postos e um smoke do `App`:
+A suíte cobre cálculo, validação de preços, postos, serviços, componentes e fluxos do `App`:
 
 ```text
 src/lib/__tests__/calculo.test.ts
@@ -215,7 +215,11 @@ src/lib/__tests__/postos.test.ts
 src/services/__tests__/precos.service.test.ts
 src/services/__tests__/postos.service.test.ts
 src/__tests__/app.smoke.test.tsx
+src/__tests__/app.edicao.test.tsx
 src/components/__tests__/ListaPostos.test.tsx
+src/components/__tests__/ResultadoCard.test.tsx
+src/components/__tests__/ResultadoCardEmpate.test.tsx
+src/components/__tests__/Seletor.test.tsx
 scripts/__tests__/anp.test.js
 scripts/__tests__/cidades.test.js
 scripts/__tests__/historico.test.js
@@ -225,11 +229,11 @@ scripts/__tests__/xlsx.test.js
 | Workflow | O que faz |
 | --- | --- |
 | `atualizar-precos.yml` | Diário às `12:17` UTC; baixa a ANP e commita `data/` só quando muda. |
-| `validate.yml` | Validação de PR/push pelo workflow reutilizável de `juninmd/base-actions`. |
+| `validate.yml` | Validação de PR/push pelo workflow reutilizável de `juninmd/base-actions` (install, build, lint, testes e audit). |
+| `pages.yml` | Publica `build/` no GitHub Pages a cada push no `master` e após atualização de preços. |
 | `sast.yml` | Semgrep em `main`/`master` e sob demanda. |
 | `security.yml` | Varredura de segurança no push. |
 | `release-drafter.yml` | Mantém o rascunho de release a partir de PRs e pushes. |
-| `dependabot-auto-merge.yml` | Auto-merge de PRs do Dependabot com checks verdes. |
 
 ## Imagens
 
@@ -251,7 +255,7 @@ scripts/__tests__/xlsx.test.js
 - **Histórico sem interface.** `historico.sqlite` é consultado por script; não há gráfico nem comparação de semanas no app.
 - **Web depende do GitHub raw.** Sem rede, a web e o app móvel usam os preços embutidos no bundle; a lista de postos some.
 - **Ícones provisórios.** Os arquivos em `assets/` são placeholders; o release Android usa a keystore de debug.
-- **Base antiga.** Expo SDK 50 / React Native 0.73.6 são de 2024; atualizar implica revisar dependências e o build nativo.
+- **Sem build nativo no CI.** A validação roda lint, testes e build web; Android/iOS não são compilados no pipeline.
 - **Política de privacidade desatualizada**, como descrito acima.
 
 ## Licença

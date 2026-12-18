@@ -4,7 +4,7 @@ Etanol ou Gasolina?: a single-screen Expo / React Native app (Android, iOS and w
 
 ## Stack
 
-- Expo 50, React Native 0.73, React 18.2, TypeScript, Jest 29
+- Expo 58, React Native 0.88, React 19.3, TypeScript 6, Jest 30
 - No state or UI library. The app is one screen
 - Package manager: pnpm (`pnpm-lock.yaml`). Do not add `package-lock.json` or `yarn.lock`
 
@@ -13,9 +13,9 @@ Etanol ou Gasolina?: a single-screen Expo / React Native app (Android, iOS and w
 - Install: `pnpm install`
 - Start: `pnpm start`. Also `pnpm web`, `pnpm android`, `pnpm ios`
 - Test: `pnpm test` (Jest)
-- Lint: `pnpm lint` (ESLint, config in `.eslintrc.js`). Format with Prettier (`.prettierrc.js`)
+- Lint: `pnpm lint` (ESLint 9, flat config in `eslint.config.js`). Format with Prettier (`.prettierrc.js`)
 - Web build: `pnpm build` (`expo export -p web --output-dir build`)
-- Price data refresh: `pnpm precos` (`scripts/atualizar-precos.js`, also run weekly by `.github/workflows/atualizar-precos.yml`)
+- Price data refresh: `pnpm precos` (`scripts/atualizar-precos.js`, also run daily by `.github/workflows/atualizar-precos.yml`)
 - Native builds: `pnpm build:android`, `pnpm build:android:preview` (EAS)
 
 ## Structure
