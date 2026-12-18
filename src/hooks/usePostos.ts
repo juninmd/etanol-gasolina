@@ -17,6 +17,7 @@ export default function usePostos(uf: string | null, cidade: string | null) {
     }
     let ativo = true;
     setEstado('carregando');
+    setPostos([]);
     carregarPostos(uf).then((lista) => {
       if (!ativo) {
         return;
