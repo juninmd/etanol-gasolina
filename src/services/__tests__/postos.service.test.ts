@@ -31,6 +31,31 @@ describe('carregarPostos', () => {
     );
   });
 
+  it('deduplica buscas simultâneas da mesma UF', async () => {
+    let liberar!: () => void;
+    const buscar = jest.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          liberar = () => resolve(resposta(lista));
+        }),
+    );
+    const primeira = carregarPostos('SP', buscar as any);
+    const segunda = carregarPostos('SP', buscar as any);
+    liberar();
+    expect(await Promise.all([primeira, segunda])).toEqual([lista, lista]);
+    expect(buscar).toHaveBeenCalledTimes(1);
+  });
+
+  it('tenta de novo depois de uma falha', async () => {
+    const buscar = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(resposta(lista));
+    expect(await carregarPostos('SP', buscar as any)).toBeNull();
+    expect(await carregarPostos('SP', buscar as any)).toEqual(lista);
+    expect(buscar).toHaveBeenCalledTimes(2);
+  });
+
   it('devolve null com erro de rede, HTTP ou JSON inválido', async () => {
     const falhas = [
       async () => {
