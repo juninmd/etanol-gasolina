@@ -231,8 +231,9 @@ scripts/__tests__/xlsx.test.js
 | `atualizar-precos.yml` | Diário às `12:17` UTC; baixa a ANP e commita `data/` só quando muda. |
 | `validate.yml` | Validação de PR/push pelo workflow reutilizável de `juninmd/base-actions` (install, build, lint, testes e audit). |
 | `pages.yml` | Publica `build/` no GitHub Pages a cada push no `master` e após atualização de preços. |
-| `sast.yml` | Semgrep em `main`/`master` e sob demanda. |
-| `security.yml` | Varredura de segurança no push. |
+| `sast.yml` | SAST no filesystem pelo workflow reutilizável de `juninmd/base-actions` em `main`/`master` e sob demanda. |
+| `security.yml` | Varredura de segurança do histórico git pelo workflow reutilizável de `juninmd/base-actions` em push para `main`/`master`. |
+| `comments-scan.yml` | Varredura de segredos em issues, PRs, reviews e comentários (eventos e varredura semanal) pelo workflow reutilizável de `juninmd/base-actions`. |
 | `release-drafter.yml` | Mantém o rascunho de release a partir de PRs e pushes. |
 
 ## Imagens
