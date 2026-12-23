@@ -7,7 +7,11 @@ const path = require('path');
 const {lerXlsx} = require('./xlsx');
 const {montarDados} = require('./anp');
 const {montarPostos} = require('./postos');
-const {abrirHistorico, registrarSemana} = require('./historico');
+const {
+  abrirHistorico,
+  preencherHistorico,
+  registrarSemana,
+} = require('./historico');
 const MUNICIPIOS = require('../data/municipios.json').municipios;
 
 const PAGINA =
@@ -35,17 +39,15 @@ const linksDe = (html, nome) =>
     ),
   ].map((m) => m[1]);
 
-/** Registra no histórico as semanas mais recentes que ainda não estão lá. */
-async function preencherHistorico(db, resumos, semanas) {
-  for (const link of resumos.slice(0, semanas)) {
-    try {
-      const dados = montarDados(lerXlsx(await baixar(link)), link, MUNICIPIOS);
-      if (registrarSemana(db, dados)) {
-        console.log(`Histórico: semana ${dados.semana.inicio} registrada.`);
-      }
-    } catch (erro) {
-      console.warn(`Histórico: ${link} ignorado (${erro.message}).`);
-    }
+const carregarSemana = async (link) =>
+  montarDados(lerXlsx(await baixar(link)), link, MUNICIPIOS);
+
+/** Mostra o resumo do histórico no log e, no GitHub Actions, no run. */
+function relatarHistorico({tentadas, registradas, falhas}) {
+  const texto = `Histórico: ${registradas} de ${tentadas} semanas anteriores registradas, ${falhas} falharam.`;
+  console.log(texto);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${texto}\n`);
   }
 }
 
@@ -59,7 +61,7 @@ async function main() {
   if (!resumo || !revendas) {
     throw new Error('Planilhas semanais não encontradas na página da ANP');
   }
-  const dados = montarDados(lerXlsx(await baixar(resumo)), resumo, MUNICIPIOS);
+  const dados = await carregarSemana(resumo);
   fs.mkdirSync(PASTA_POSTOS, {recursive: true});
   fs.writeFileSync(DESTINO, `${JSON.stringify(dados)}\n`);
 
@@ -75,7 +77,13 @@ async function main() {
   const db = abrirHistorico();
   try {
     registrarSemana(db, dados);
-    await preencherHistorico(db, resumos, semanas);
+    // A semana atual já foi registrada acima; só faltam as anteriores.
+    const anteriores = resumos.slice(1, semanas);
+    if (anteriores.length) {
+      relatarHistorico(
+        await preencherHistorico(db, anteriores, carregarSemana),
+      );
+    }
   } finally {
     db.close();
   }
