@@ -1,4 +1,8 @@
-const {abrirHistorico, registrarSemana} = require('../historico');
+const {
+  abrirHistorico,
+  preencherHistorico,
+  registrarSemana,
+} = require('../historico');
 
 const semana = (inicio, fim, g, e) => ({
   semana: {inicio, fim},
@@ -65,6 +69,49 @@ describe('histórico em SQLite', () => {
       var_etanol: -0.1,
       var_gasolina_pct: 1.59,
       var_etanol_pct: -2.63,
+    });
+  });
+});
+
+describe('preencherHistorico', () => {
+  let db;
+  beforeEach(() => {
+    db = abrirHistorico(':memory:');
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const semanas = {
+    a: semana('2026-11-29', '2026-12-05', 6.3, 4.2),
+    b: semana('2026-12-06', '2026-12-12', 6.32, 4.18),
+  };
+  const carregar = async (link) => {
+    if (!semanas[link]) {
+      throw new Error('aba ESTADOS não encontrada');
+    }
+    return semanas[link];
+  };
+
+  it('ignora uma semana isolada que falha e resume o resultado', async () => {
+    registrarSemana(db, semanas.a);
+    await expect(
+      preencherHistorico(db, ['a', 'b', 'quebrada'], carregar),
+    ).resolves.toEqual({tentadas: 3, registradas: 1, falhas: 1});
+  });
+
+  it('rejeita quando todas as semanas falham', async () => {
+    await expect(preencherHistorico(db, ['x', 'y'], carregar)).rejects.toThrow(
+      'Histórico: as 2 semanas falharam',
+    );
+    expect(db.prepare('SELECT COUNT(*) n FROM semanas').get().n).toBe(0);
+  });
+
+  it('não faz nada sem semanas anteriores para registrar', async () => {
+    await expect(preencherHistorico(db, [], carregar)).resolves.toEqual({
+      tentadas: 0,
+      registradas: 0,
+      falhas: 0,
     });
   });
 });

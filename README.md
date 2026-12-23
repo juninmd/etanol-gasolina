@@ -64,7 +64,7 @@ O script `scripts/atualizar-precos.js` faz o caminho completo:
 1. Baixa a página da ANP e encontra os `.xlsx` de `resumo_semanal_lpc` e `revendas_lpc`.
 2. Converte as abas `ESTADOS`, `MUNICIPIOS`, `REGIOES` e `BRASIL` em `data/precos.json`.
 3. Converte a aba `POSTOS REVENDEDORES` em um JSON por UF em `data/postos/`, mantendo só postos com **gasolina e etanol** na mesma semana.
-4. Registra a semana em `data/historico.sqlite` e, com `--semanas N`, preenche também as semanas anteriores.
+4. Registra a semana em `data/historico.sqlite` e, com `--semanas N`, preenche também as semanas anteriores. Uma semana anterior que falha é ignorada com aviso; se todas falharem, o script sai com erro e o job fica vermelho. O resumo (`X de Y semanas anteriores registradas`) vai para o log e para o resumo do run no GitHub Actions.
 5. Junta os nomes e as coordenadas do IBGE (`data/municipios.json`) aos preços, calculando a cidade de referência mais próxima em até 150 km.
 
 O workflow **Atualizar preços ANP** roda todo dia às `12:17` UTC. A ANP publica uma vez por semana, em dia variável; o job só commita `data/` quando há mudança. Ele executa o script com `npx -y node@22` porque `node:sqlite` exige Node 22.5+.

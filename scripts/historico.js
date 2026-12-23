@@ -89,4 +89,36 @@ function registrarSemana(db, dados) {
   return true;
 }
 
-module.exports = {ARQUIVO, abrirHistorico, registrarSemana, linhasDaSemana};
+/**
+ * Registra no histórico as semanas de `links` que ainda não estão lá.
+ * `carregar(link)` devolve os dados da semana. Uma semana isolada que falha
+ * é ignorada, mas se todas falharem rejeita: senão o job diário ficaria verde
+ * com o histórico parado (ex.: a ANP mudou o layout da planilha).
+ */
+async function preencherHistorico(db, links, carregar) {
+  const resumo = {tentadas: links.length, registradas: 0, falhas: 0};
+  for (const link of links) {
+    try {
+      const dados = await carregar(link);
+      if (registrarSemana(db, dados)) {
+        resumo.registradas++;
+        console.log(`Histórico: semana ${dados.semana.inicio} registrada.`);
+      }
+    } catch (erro) {
+      resumo.falhas++;
+      console.warn(`Histórico: ${link} ignorado (${erro.message}).`);
+    }
+  }
+  if (resumo.falhas > 0 && resumo.falhas === resumo.tentadas) {
+    throw new Error(`Histórico: as ${resumo.tentadas} semanas falharam.`);
+  }
+  return resumo;
+}
+
+module.exports = {
+  ARQUIVO,
+  abrirHistorico,
+  preencherHistorico,
+  registrarSemana,
+  linhasDaSemana,
+};
