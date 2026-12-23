@@ -67,7 +67,7 @@ O script `scripts/atualizar-precos.js` faz o caminho completo:
 4. Registra a semana em `data/historico.sqlite` e, com `--semanas N`, preenche também as semanas anteriores.
 5. Junta os nomes e as coordenadas do IBGE (`data/municipios.json`) aos preços, calculando a cidade de referência mais próxima em até 150 km.
 
-O workflow **Atualizar preços ANP** roda todo dia às `12:17` UTC. A ANP publica uma vez por semana, em dia variável; o job só commita `data/` quando há mudança. Ele executa o script com `npx -y node@22` porque `node:sqlite` exige Node 22.5+.
+O workflow **Atualizar preços ANP** roda todo dia às `12:17` UTC. A ANP publica uma vez por semana, em dia variável; o job só commita `data/` quando há mudança. Ele instala o Node 22 com `actions/setup-node` (fixado por SHA) porque `node:sqlite` exige Node 22.5+. O checkout não grava credencial (`persist-credentials: false`); o token só é usado no `git push`, por cabeçalho, nunca na URL. Execuções agendada e manual não rodam ao mesmo tempo (`concurrency`).
 
 No app, `src/services/precos.service.ts` busca `data/precos.json` no `master` a cada abertura, com timeout de 8 s. A resposta só é aceita se passar na validação de formato **e** se a semana for igual ou mais nova que a cópia embutida no bundle. Sem rede, JSON inválido ou semana mais antiga, usa a cópia local. A lista de postos (`data/postos/<UF>.json`) só existe online.
 

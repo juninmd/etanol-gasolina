@@ -7,23 +7,37 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+# Agendado e manual não disputam o mesmo push.
+concurrency:
+  group: atualizar-precos
+  cancel-in-progress: false
 
 jobs:
   atualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - name: Clonar repositório
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node 22
+        # node:sqlite exige Node 22.5+; o Node padrão do runner é mais antigo.
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
 
       - name: Baixar preços da ANP e atualizar o histórico
-        # node:sqlite exige Node 22.5+; o Node padrão do runner é mais antigo.
-        run: npx -y node@22 --no-warnings scripts/atualizar-precos.js
+        run: node --no-warnings scripts/atualizar-precos.js
 
       - name: Commitar se mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- data && [ -z "$(git status --porcelain data)" ]; then
             echo "Sem novos preços."
@@ -33,4 +47,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git commit -m "chore: atualiza preços e postos da ANP"
-          git push
+          # Credencial só neste comando: nada fica na URL nem no .git/config.
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth" push
