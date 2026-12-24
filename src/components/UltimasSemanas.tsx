@@ -43,21 +43,23 @@ export default function UltimasSemanas() {
         <Text style={[styles.subtitulo, {color: cores.suave}]}>
           O etanol está ganhando ou perdendo vantagem onde você abastece?
         </Text>
-        <Seletor
-          onChange={local.escolherEstado}
-          opcoes={local.opcoesEstado}
-          placeholder="Brasil (média nacional)"
-          rotulo="Estado"
-          valor={uf ?? BRASIL}
-        />
-        <Seletor
-          desabilitado={!estado}
-          onChange={local.escolherCidade}
-          opcoes={local.opcoesCidade}
-          placeholder={estado ? 'Média do estado' : 'Escolha um estado'}
-          rotulo="Cidade"
-          valor={cidade}
-        />
+        <View style={styles.local}>
+          <Seletor
+            onChange={local.escolherEstado}
+            opcoes={local.opcoesEstado}
+            placeholder="Brasil (média nacional)"
+            rotulo="Estado"
+            valor={uf ?? BRASIL}
+          />
+          <Seletor
+            desabilitado={!estado}
+            onChange={local.escolherCidade}
+            opcoes={local.opcoesCidade}
+            placeholder={estado ? 'Média do estado' : 'Escolha um estado'}
+            rotulo="Cidade"
+            valor={cidade}
+          />
+        </View>
         <View style={styles.resultado}>
           {busca.situacao === 'carregando' && (
             <Text style={nota}>Carregando o histórico da ANP...</Text>
@@ -98,6 +100,7 @@ const styles = StyleSheet.create({
   },
   titulo: {fontSize: 26, fontWeight: '800', marginBottom: 4},
   subtitulo: {fontSize: 15, marginBottom: 18},
+  local: {gap: 8},
   resultado: {gap: 12, marginTop: 8},
   aviso: {fontSize: 14, fontWeight: '600'},
   nota: {fontSize: 13, lineHeight: 19},
