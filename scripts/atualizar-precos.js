@@ -1,5 +1,6 @@
 // Baixa o resumo semanal mais recente da ANP e grava data/precos.json, os
-// postos por UF e a semana no histórico SQLite (data/historico.sqlite).
+// postos por UF, a semana no histórico SQLite (data/historico.sqlite) e as
+// últimas semanas por UF para o app (data/historico/).
 // Uso: node scripts/atualizar-precos.js [--semanas N]
 //   --semanas N: também registra no histórico as N semanas mais recentes.
 const fs = require('fs');
@@ -9,6 +10,7 @@ const {montarDados} = require('./anp');
 const {montarPostos} = require('./postos');
 const {
   abrirHistorico,
+  gravarTendencias,
   preencherHistorico,
   registrarSemana,
 } = require('./historico');
@@ -84,6 +86,7 @@ async function main() {
         await preencherHistorico(db, anteriores, carregarSemana),
       );
     }
+    gravarTendencias(db);
   } finally {
     db.close();
   }

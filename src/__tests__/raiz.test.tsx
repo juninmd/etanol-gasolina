@@ -35,4 +35,23 @@ describe('Raiz', () => {
     expect(textos(tree)).toContain('Calculadora');
     act(() => tree.unmount());
   });
+
+  it('mantém a calculadora montada ao visitar as últimas semanas', async () => {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<Raiz />);
+    });
+    expect(textos(tree)).not.toContain('onde você abastece?');
+    const aba = tree.root.findAll(
+      (n) =>
+        n.props.accessibilityLabel === 'Últimas semanas' &&
+        typeof n.props.onPress === 'function',
+    )[0];
+    await act(async () => {
+      aba.props.onPress();
+    });
+    expect(textos(tree)).toContain('onde você abastece?');
+    expect(textos(tree)).toContain('Etanol ou gasolina?');
+    act(() => tree.unmount());
+  });
 });

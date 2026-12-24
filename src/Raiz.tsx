@@ -1,58 +1,60 @@
-import React, {useState} from 'react';
+import React, {ComponentType, useState} from 'react';
 import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import App from './App';
 import TetoEtanol from './components/TetoEtanol';
+import UltimasSemanas from './components/UltimasSemanas';
 import {useCores} from './theme';
 
-type Aba = 'calculadora' | 'teto';
+type Aba = 'calculadora' | 'semanas' | 'teto';
 
-const HASH_TETO = '#teto-do-etanol';
-
-const abaInicial = (): Aba =>
-  Platform.OS === 'web' && globalThis.location?.hash === HASH_TETO
-    ? 'teto'
-    : 'calculadora';
-
-const ABAS: {id: Aba; rotulo: string}[] = [
-  {id: 'calculadora', rotulo: 'Calculadora'},
-  {id: 'teto', rotulo: 'Teto do etanol'},
+const ABAS: {id: Aba; rotulo: string; hash: string; Tela: ComponentType}[] = [
+  {id: 'calculadora', rotulo: 'Calculadora', hash: '#calculadora', Tela: App},
+  {
+    id: 'semanas',
+    rotulo: 'Últimas semanas',
+    hash: '#ultimas-semanas',
+    Tela: UltimasSemanas,
+  },
+  {
+    id: 'teto',
+    rotulo: 'Teto do etanol',
+    hash: '#teto-do-etanol',
+    Tela: TetoEtanol,
+  },
 ];
+
+const abaInicial = (): Aba => {
+  const hash = Platform.OS === 'web' ? globalThis.location?.hash : undefined;
+  return ABAS.find((a) => a.hash === hash)?.id ?? 'calculadora';
+};
 
 export default function Raiz() {
   const cores = useCores();
   const [aba, setAba] = useState<Aba>(abaInicial);
-  const [tetoMontado, setTetoMontado] = useState(aba === 'teto');
+  // Cada aba monta na primeira visita e continua montada, para não perder o que foi digitado.
+  const [visitadas, setVisitadas] = useState<Aba[]>(['calculadora', aba]);
 
-  const selecionar = (destino: Aba) => {
+  const selecionar = (destino: Aba, hash: string) => {
     setAba(destino);
-    if (destino === 'teto') {
-      setTetoMontado(true);
-    }
+    setVisitadas((v) => (v.includes(destino) ? v : [...v, destino]));
     if (Platform.OS === 'web' && globalThis.history?.replaceState) {
-      globalThis.history.replaceState(
-        null,
-        '',
-        destino === 'teto' ? HASH_TETO : '#calculadora',
-      );
+      globalThis.history.replaceState(null, '', hash);
     }
   };
 
   return (
     <View style={[styles.raiz, {backgroundColor: cores.fundo}]}>
-      <View style={[styles.painel, aba !== 'calculadora' && styles.oculto]}>
-        <App />
-      </View>
-      {tetoMontado && (
-        <View style={[styles.painel, aba !== 'teto' && styles.oculto]}>
-          <TetoEtanol />
+      {ABAS.filter(({id}) => visitadas.includes(id)).map(({id, Tela}) => (
+        <View key={id} style={[styles.painel, aba !== id && styles.oculto]}>
+          <Tela />
         </View>
-      )}
+      ))}
       <View
         style={[
           styles.barra,
           {backgroundColor: cores.cartao, borderTopColor: cores.borda},
         ]}>
-        {ABAS.map(({id, rotulo}) => {
+        {ABAS.map(({id, rotulo, hash}) => {
           const ativa = aba === id;
           return (
             <Pressable
@@ -60,7 +62,7 @@ export default function Raiz() {
               accessibilityRole="tab"
               accessibilityState={{selected: ativa}}
               key={id}
-              onPress={() => selecionar(id)}
+              onPress={() => selecionar(id, hash)}
               style={styles.aba}>
               <Text
                 style={[
@@ -93,5 +95,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 12,
   },
-  abaTexto: {fontSize: 15, fontWeight: '700'},
+  abaTexto: {fontSize: 14, fontWeight: '700', textAlign: 'center'},
 });

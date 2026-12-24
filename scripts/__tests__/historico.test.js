@@ -1,5 +1,8 @@
+const fs = require('fs');
+const path = require('path');
 const {
   abrirHistorico,
+  montarTendencias,
   preencherHistorico,
   registrarSemana,
 } = require('../historico');
@@ -113,5 +116,35 @@ describe('preencherHistorico', () => {
       registradas: 0,
       falhas: 0,
     });
+  });
+
+  it('monta as últimas semanas por UF, com null na semana sem pesquisa', () => {
+    registrarSemana(db, semana('2026-09-27', '2026-10-03', 6.5, 4.0));
+    registrarSemana(db, semana('2026-10-04', '2026-10-10', 6.5, 4.1));
+    const semCampinas = semana('2026-10-11', '2026-10-17', 6.5, 4.2);
+    semCampinas.estados[0].municipios = [];
+    registrarSemana(db, semCampinas);
+
+    const {BR, SP, AP} = montarTendencias(db, 2);
+    expect(BR.semanas).toEqual(['2026-10-04', '2026-10-11']);
+    expect(BR.locais).toEqual({
+      '': [
+        [6.5, 4.1],
+        [6.5, 4.2],
+      ],
+    });
+    expect(SP.locais.Campinas[0][1]).toBeCloseTo(3.9);
+    expect(SP.locais.Campinas[1]).toBeNull();
+    expect(AP).toBeUndefined();
+  });
+
+  it('os arquivos que o app lê estão em dia com o histórico', () => {
+    const real = abrirHistorico();
+    const esperado = montarTendencias(real);
+    real.close();
+    for (const [uf, tendencia] of Object.entries(esperado)) {
+      const arquivo = path.join(__dirname, `../../data/historico/${uf}.json`);
+      expect(JSON.parse(fs.readFileSync(arquivo, 'utf8'))).toEqual(tendencia);
+    }
   });
 });
