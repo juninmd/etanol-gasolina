@@ -24,7 +24,7 @@ Etanol ou Gasolina?: a single-screen Expo / React Native app (Android, iOS and w
 - `src/services/`: access to price data. `src/__tests__/`: app-level tests. Unit tests sit in `__tests__/` next to their module
 - `scripts/`: data pipeline (ANP, IBGE municipalities, gas stations, history). Generates `data/precos.json`
 - `data/`: bundled price and municipality data (`precos.json`, `municipios.json`, `postos/`, `historico.sqlite`)
-- `android/`, `ios/`: native projects. `public/`: web shell
+- `android/`, `ios/`: native projects. `public/`: web shell, manifest and `icon.svg`, the logo source. The PNGs in `assets/`, `android/**/res`, `ios/**/Images.xcassets` and `public/icons/` are drawn from it: change them together
 
 ## Conventions
 
