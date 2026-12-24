@@ -10,11 +10,28 @@
 
 **Descubra em segundos se compensa abastecer com etanol ou gasolina — com preços da ANP para as 5.571 cidades do Brasil, medidos onde há pesquisa e estimados onde não há.**
 
+[**Abrir no navegador**](https://juninmd.github.io/etanol-gasolina/) · [Rodar](#rodar-o-app) · [Dados](#dados-da-anp) · [Builds nativos](docs/build-nativo.md)
+
+[![Preços ANP](https://img.shields.io/github/actions/workflow/status/juninmd/etanol-gasolina/atualizar-precos.yml?branch=master&style=flat-square&label=pre%C3%A7os%20ANP)](https://github.com/juninmd/etanol-gasolina/actions/workflows/atualizar-precos.yml)
+[![Expo SDK 58](https://img.shields.io/badge/Expo-SDK_58-000020?style=flat-square&logo=expo)](package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](tsconfig.json)
+
 </div>
+
+<table>
+  <tr>
+    <td width="25%" valign="top"><img src=".github/assets/screenshots/calculadora.png" alt="Calculadora com Franca (SP): etanol compensa até R$ 4,60, campos de preço e lista de postos" /><br/><b>Calculadora</b><br/>Qual abastecer e até que preço o etanol vale.</td>
+    <td width="25%" valign="top"><img src=".github/assets/screenshots/ultimas-semanas.png" alt="Gráfico das últimas 12 semanas em Franca, com a vantagem do etanol diminuindo" /><br/><b>Últimas semanas</b><br/>Se o etanol vem ganhando ou perdendo vantagem na sua cidade.</td>
+    <td width="25%" valign="top"><img src=".github/assets/screenshots/teto-do-etanol.png" alt="Lista de estados com o preço máximo do etanol que ainda compensa" /><br/><b>Teto do etanol</b><br/>O preço máximo que compensa em cada estado nesta semana.</td>
+    <td width="25%" valign="top"><img src=".github/assets/screenshots/escuro.png" alt="Últimas semanas em Santa Catarina no tema escuro, com barras acima e abaixo da linha de 70%" /><br/><b>Tema escuro</b><br/>Segue o sistema.</td>
+  </tr>
+</table>
+
+<p align="center"><sub>Capturas da versão web com os preços da ANP da semana de 13/12/2026.</sub></p>
 
 App feito em Expo SDK 58 / React Native 0.88 (React 19) que roda em Android, iOS e web. Você escolhe estado e cidade, os campos vêm preenchidos com a média de revenda da ANP da semana, e o app compara pela regra dos 70% ou pelo custo por quilômetro quando você informa o consumo do seu carro. Também lista os postos mais baratos pesquisados na cidade.
 
-**Índice:** [O que faz](#o-que-faz) · [Como o cálculo funciona](#como-o-cálculo-funciona) · [Dados da ANP](#dados-da-anp) · [Rodar o app](#rodar-o-app) · [Build](#build) · [Arquitetura](#arquitetura) · [Privacidade](#privacidade-e-rede) · [Testes e CI](#testes-e-ci) · [Limitações](#limitações) · [Licença](#licença)
+**Índice:** [O que faz](#o-que-faz) · [Como o cálculo funciona](#como-o-cálculo-funciona) · [Dados da ANP](#dados-da-anp) · [Rodar o app](#rodar-o-app) · [Build web](#build) · [Arquitetura](#arquitetura) · [Privacidade](#privacidade-e-rede) · [Testes e CI](#testes-e-ci) · [Limitações](#limitações) · [Licença](#licença)
 
 ## O que faz
 
@@ -24,6 +41,8 @@ App feito em Expo SDK 58 / React Native 0.88 (React 19) que roda em Android, iOS
 - **Dois critérios.** Sem consumo informado, vale a regra dos 70%. Com km/l dos dois combustíveis, compara o custo real por quilômetro.
 - **Postos.** Mostra até 10 postos da cidade, ordenados pelo custo efetivo; tocar em um posto joga os preços dele na comparação.
 - **Entrada brasileira.** Aceita `5,89`, `5.89` e `1.234,50`; a saída usa vírgula decimal e `R$`.
+- **Últimas semanas.** Mostra, por estado ou cidade, a razão entre os preços nas últimas 12 semanas pesquisadas. Precisa de internet.
+- **Teto do etanol.** Lista os estados com o preço máximo do etanol que ainda compensa na semana.
 
 ## Como o cálculo funciona
 
@@ -64,7 +83,7 @@ O script `scripts/atualizar-precos.js` faz o caminho completo:
 1. Baixa a página da ANP e encontra os `.xlsx` de `resumo_semanal_lpc` e `revendas_lpc`.
 2. Converte as abas `ESTADOS`, `MUNICIPIOS`, `REGIOES` e `BRASIL` em `data/precos.json`.
 3. Converte a aba `POSTOS REVENDEDORES` em um JSON por UF em `data/postos/`, mantendo só postos com **gasolina e etanol** na mesma semana.
-4. Registra a semana em `data/historico.sqlite` e, com `--semanas N`, preenche também as semanas anteriores. Uma semana anterior que falha é ignorada com aviso; se todas falharem, o script sai com erro e o job fica vermelho. O resumo (`X de Y semanas anteriores registradas`) vai para o log e para o resumo do run no GitHub Actions.
+4. Registra a semana em `data/historico.sqlite`, exporta as últimas 12 por UF para `data/historico/<UF>.json` (é o que o app lê) e, com `--semanas N`, preenche também as semanas anteriores. Uma semana anterior que falha é ignorada com aviso; se todas falharem, o script sai com erro e o job fica vermelho. O resumo (`X de Y semanas anteriores registradas`) vai para o log e para o resumo do run no GitHub Actions.
 5. Junta os nomes e as coordenadas do IBGE (`data/municipios.json`) aos preços, calculando a cidade de referência mais próxima em até 150 km.
 
 O workflow **Atualizar preços ANP** roda todo dia às `12:17` UTC. A ANP publica uma vez por semana, em dia variável; o job só commita `data/` quando há mudança. Ele instala o Node 22 com `actions/setup-node` (fixado por SHA) porque `node:sqlite` exige Node 22.5+. O checkout não grava credencial (`persist-credentials: false`); o token só é usado no `git push`, por cabeçalho, nunca na URL. Execuções agendada e manual não rodam ao mesmo tempo (`concurrency`).
@@ -83,7 +102,7 @@ const db=abrirHistorico();
 console.table(db.prepare(\"SELECT inicio, gasolina, etanol, var_gasolina_pct, var_etanol_pct FROM variacao WHERE uf='SP' AND cidade='Campinas' ORDER BY inicio DESC LIMIT 8\").all())"
 ```
 
-O histórico é consultado por script; o app não tem tela de séries históricas.
+O app mostra as últimas 12 semanas na aba **Últimas semanas**; a série completa é consultada por script, como acima.
 
 ## Rodar o app
 
@@ -104,11 +123,12 @@ Scripts de `package.json`:
 | `pnpm start` | `expo start`. |
 | `pnpm android` / `pnpm ios` | Build e execução nativos via `expo run:*`. |
 | `pnpm web` | `expo start --web`. |
-| `pnpm build` | `expo export -p web --output-dir build` — site estático em `build/`. |
+| `pnpm build` | Typecheck e `expo export -p web --output-dir build`: site estático em `build/`. |
 | `pnpm build:android` | `eas build --platform android` (perfil `production`). |
 | `pnpm build:android:preview` | EAS no perfil `preview`, que gera APK. |
 | `pnpm test` | Jest. |
 | `pnpm lint` | ESLint. |
+| `pnpm typecheck` | TypeScript, sem gerar arquivos. |
 | `pnpm precos` | Atualiza os dados da ANP (Node 22.5+). |
 
 Não há `.env` nem variável de ambiente obrigatória: as URLs dos JSON são constantes em `src/services/`. Para atualizar os preços localmente:
@@ -120,31 +140,7 @@ pnpm precos -- --semanas 12   # registra também as 12 semanas mais recentes no 
 
 ## Build
 
-### Android local
-
-Os projetos nativos em `android/` e `ios/` foram regenerados com `expo prebuild` para o SDK 58. O `app.json` define, via plugin `expo-build-properties`, `compileSdkVersion 37`, `targetSdkVersion 36` e `buildToolsVersion 37.0.0`; o wrapper usa Gradle 9.4.1.
-
-```bash
-pnpm install
-cd android
-./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
-# saída: android/app/build/outputs/apk/release/app-release.apk
-```
-
-O build de release está assinado com a **keystore de debug** versionada em `android/app/debug.keystore` (`signingConfig signingConfigs.debug`). Isso serve para testar, não para publicar: gere uma keystore própria antes de distribuir.
-
-Para EAS:
-
-```bash
-pnpm build:android:preview    # APK, distribuição interna
-pnpm build:android            # AAB de produção
-```
-
-O `eas.json` define `development` (dev client), `preview` (APK) e `production` (AAB). O submit de produção aponta para `./service-account-key.json` e para a track `internal`; esse arquivo não está no repositório.
-
-### iOS
-
-`pnpm ios` exige macOS com Xcode. O `app.json` define `bundleIdentifier: com.etanol.gasolina`. Não há script EAS de iOS no `package.json`; para distribuir, configure o build no EAS.
+Android e iOS: veja [docs/build-nativo.md](docs/build-nativo.md). O release atual sai assinado com a keystore de debug, então serve para testar e não para publicar.
 
 ### Web
 
@@ -156,8 +152,21 @@ O workflow `.github/workflows/pages.yml` publica `build/` no GitHub Pages em htt
 
 ## Arquitetura
 
+```mermaid
+flowchart LR
+  anp["Planilhas semanais<br/>da ANP"] --> job["scripts/atualizar-precos.js<br/>todo dia, no Actions"]
+  job --> precos[("data/precos.json")]
+  job --> postos[("data/postos/UF.json")]
+  job --> sqlite[("data/historico.sqlite")]
+  sqlite --> semanas[("data/historico/UF.json")]
+  precos -->|"online ou cópia no app"| calc["Calculadora e<br/>Teto do etanol"]
+  postos -->|online| calc
+  semanas -->|online| hist["Últimas semanas"]
+```
+
 ```text
 src/
+  Raiz.tsx                abas: Calculadora, Últimas semanas, Teto do etanol
   App.tsx                 tela única (seletores, campos, resultado, postos)
   components/             Seletor, CampoNumero, ResultadoCard, ListaPostos
   hooks/
@@ -195,6 +204,7 @@ O fluxo é curto: `useLocalPrecos` pede os preços, preenche os campos e `App.ts
 - As únicas chamadas de rede são dois `GET` em `raw.githubusercontent.com`: `data/precos.json` e `data/postos/<UF>.json` do próprio repositório.
 - Não há login, analytics, anúncios, crash reporting ou backend próprio. Os valores digitados ficam em memória e não são persistidos.
 - A cópia de preços embutida no bundle garante que a comparação funcione offline; a lista de postos fica indisponível sem rede.
+- A aba Últimas semanas acrescenta um terceiro `GET`, em `data/historico/<UF>.json`, só quando é aberta.
 
 > [!IMPORTANT]
 > O `PRIVACY_POLICY.md` do repositório descreve recursos que o app **não** implementa — mapa, localização, favoritos, histórico de abastecimentos e dados de veículos. Antes de publicar em loja, alinhe a política ao que o código realmente faz (INTERNET, preços da ANP e nenhuma coleta pessoal).
@@ -253,7 +263,7 @@ scripts/__tests__/xlsx.test.js
 - **Preço médio não é preço de bomba.** A ANP publica médias por município; o posto da esquina pode cobrar diferente. Os campos são editáveis justamente para isso.
 - **Cobertura semanal parcial.** A ANP não pesquisa todas as cidades toda semana. Quando não pesquisa, o app usa a cidade mais próxima (até 150 km), a média do estado ou a da região — sempre com aviso na tela.
 - **Defasagem.** Os dados são semanais; a data da semana aparece no rodapé da tela. O workflow diário só antecipa a chegada da planilha.
-- **Histórico sem interface.** `historico.sqlite` é consultado por script; não há gráfico nem comparação de semanas no app.
+- **Histórico curto.** A série começa em agosto de 2026 e pula semanas que a coleta não pegou, como a de 22/11.
 - **Web depende do GitHub raw.** Sem rede, a web e o app móvel usam os preços embutidos no bundle; a lista de postos some.
 - **Ícones provisórios.** Os arquivos em `assets/` são placeholders; o release Android usa a keystore de debug.
 - **Sem build nativo no CI.** A validação roda lint, testes e build web; Android/iOS não são compilados no pipeline.
