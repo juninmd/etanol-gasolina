@@ -37,7 +37,7 @@ describe('ListaPostos', () => {
     });
     const saida = textos(t).join('|');
     expect(saida).toContain('Auto Posto do Ze');
-    expect(saida).toContain('Gasolina R$ 6,40 · Etanol R$ 3,90');
+    expect(saida).toContain('Gasolina|R$ 6,40|Etanol|R$ 3,90');
     expect(saida).toContain('Compensa: etanol');
     act(() => t.root.findByType(PressableTipo).props.onPress());
     expect(onEscolher).toHaveBeenCalledWith(6.4, 3.9);

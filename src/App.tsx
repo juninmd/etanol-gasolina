@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   useColorScheme,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {StatusBar} from 'expo-status-bar';
@@ -33,6 +34,7 @@ const descreverFonte = (dados: Carregamento | null) => {
 export default function App() {
   const cores = useCores();
   const esquema = useColorScheme();
+  const largo = useWindowDimensions().width >= 900;
   const local = useLocalPrecos();
   const {dados, estado, uf, cidade, gasolina, etanol} = local;
   const postos = usePostos(uf, cidade);
@@ -66,72 +68,77 @@ export default function App() {
           style={[styles.titulo, {color: cores.texto}]}>
           Etanol ou gasolina?
         </Text>
-        <Text style={[styles.subtitulo, {color: cores.suave}]}>
-          Compare os preços e veja qual combustível compensa.
-        </Text>
+        <View style={largo ? styles.colunas : null}>
+          <View style={[styles.coluna, largo && styles.metade]}>
+            <ResultadoCard resultado={resultado} />
 
-        <Seletor
-          onChange={local.escolherEstado}
-          opcoes={local.opcoesEstado}
-          placeholder="Brasil (média nacional)"
-          rotulo="Estado"
-          valor={uf ?? BRASIL}
-        />
-        <Seletor
-          desabilitado={!estado}
-          onChange={local.escolherCidade}
-          opcoes={local.opcoesCidade}
-          placeholder={estado ? 'Média do estado' : 'Escolha um estado'}
-          rotulo="Cidade"
-          valor={cidade}
-        />
+            <View style={styles.linha}>
+              <CampoNumero
+                grande
+                marca={cores.gasolina}
+                onChange={local.setGasolina}
+                rotulo="Gasolina (R$/L)"
+                valor={gasolina}
+              />
+              <CampoNumero
+                grande
+                marca={cores.etanol}
+                onChange={local.setEtanol}
+                rotulo="Etanol (R$/L)"
+                valor={etanol}
+              />
+            </View>
+            <View style={styles.linha}>
+              <Seletor
+                onChange={local.escolherEstado}
+                opcoes={local.opcoesEstado}
+                placeholder="Brasil (média)"
+                rotulo="Estado"
+                valor={uf ?? BRASIL}
+              />
+              <Seletor
+                desabilitado={!estado}
+                onChange={local.escolherCidade}
+                opcoes={local.opcoesCidade}
+                placeholder={estado ? 'Média do estado' : 'Média geral'}
+                rotulo="Cidade"
+                valor={cidade}
+              />
+            </View>
+            {local.aviso && (
+              <Text style={[styles.aviso, {color: cores.alerta}]}>
+                {local.aviso}
+              </Text>
+            )}
+            <View style={styles.linha}>
+              <CampoNumero
+                onChange={setKmGasolina}
+                placeholder="opcional"
+                rotulo="Gasolina (km/l)"
+                valor={kmGasolina}
+              />
+              <CampoNumero
+                onChange={setKmEtanol}
+                placeholder="opcional"
+                rotulo="Etanol (km/l)"
+                valor={kmEtanol}
+              />
+            </View>
+          </View>
 
-        {local.aviso && (
-          <Text style={[styles.aviso, {color: cores.alerta}]}>
-            {local.aviso}
-          </Text>
-        )}
-
-        <View style={styles.linha}>
-          <CampoNumero
-            onChange={local.setGasolina}
-            rotulo="Gasolina (R$/L)"
-            valor={gasolina}
-          />
-          <CampoNumero
-            onChange={local.setEtanol}
-            rotulo="Etanol (R$/L)"
-            valor={etanol}
-          />
+          <View style={[styles.coluna, largo ? styles.metade : styles.abaixo]}>
+            <ListaPostos
+              estado={postos.estado}
+              onEscolher={local.preencher}
+              postos={postos.postos}
+            />
+            <Text style={nota}>{descreverFonte(dados)}</Text>
+            <Text style={nota}>
+              Os preços variam de posto para posto: ajuste os campos com o valor
+              da bomba.
+            </Text>
+          </View>
         </View>
-        <View style={[styles.linha, styles.linhaFinal]}>
-          <CampoNumero
-            onChange={setKmGasolina}
-            placeholder="opcional"
-            rotulo="Gasolina (km/l)"
-            valor={kmGasolina}
-          />
-          <CampoNumero
-            onChange={setKmEtanol}
-            placeholder="opcional"
-            rotulo="Etanol (km/l)"
-            valor={kmEtanol}
-          />
-        </View>
-
-        <ResultadoCard resultado={resultado} />
-
-        <ListaPostos
-          estado={postos.estado}
-          onEscolher={local.preencher}
-          postos={postos.postos}
-        />
-
-        <Text style={[nota, styles.notaTopo]}>{descreverFonte(dados)}</Text>
-        <Text style={nota}>
-          Os preços variam de posto para posto: ajuste os campos com o valor da
-          bomba.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -139,12 +146,23 @@ export default function App() {
 
 const styles = StyleSheet.create({
   tela: {flex: 1},
-  conteudo: {padding: 16},
-  titulo: {fontSize: 26, fontWeight: '800', marginBottom: 4},
-  subtitulo: {fontSize: 15, marginBottom: 18},
-  linha: {flexDirection: 'row', gap: 12, marginBottom: 14},
-  linhaFinal: {marginBottom: 20},
-  aviso: {fontSize: 14, fontWeight: '600', marginBottom: 12},
-  nota: {fontSize: 13, marginTop: 4},
-  notaTopo: {marginTop: 20},
+  conteudo: {
+    alignSelf: 'center',
+    maxWidth: 1040,
+    padding: 16,
+    width: '100%',
+  },
+  titulo: {
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+    marginBottom: 12,
+  },
+  colunas: {alignItems: 'flex-start', flexDirection: 'row', gap: 32},
+  coluna: {gap: 16},
+  metade: {flex: 1, minWidth: 0},
+  abaixo: {marginTop: 24},
+  linha: {flexDirection: 'row', gap: 12},
+  aviso: {fontSize: 14, fontWeight: '600'},
+  nota: {fontSize: 13, lineHeight: 19},
 });

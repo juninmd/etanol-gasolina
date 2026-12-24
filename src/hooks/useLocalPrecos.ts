@@ -52,7 +52,7 @@ export default function useLocalPrecos() {
 
   const opcoesEstado = useMemo(
     () => [
-      {valor: BRASIL, rotulo: 'Brasil (média nacional)'},
+      {valor: BRASIL, rotulo: 'Brasil (média)'},
       ...(precos?.estados ?? []).map((e) => ({
         valor: e.uf,
         rotulo: `${e.nome} (${e.uf})`,

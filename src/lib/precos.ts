@@ -77,6 +77,10 @@ export const precoParaTexto = (valor: number) =>
 
 export const formatarReais = (valor: number) => `R$ ${precoParaTexto(valor)}`;
 
+/** Razão em texto pt-BR: 0.656 -> "65,6%". */
+export const formatarPct = (razao: number) =>
+  `${(razao * 100).toFixed(1).replace('.', ',').replace(',0', '')}%`;
+
 /** Compara nomes sem acento, caixa ou hífen: "São João del-Rei" = "SAO JOAO DEL REI". */
 export const normalizar = (nome: string) =>
   nome
