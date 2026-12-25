@@ -34,13 +34,10 @@ const preco = (n: unknown): n is number =>
 const objeto = (v: unknown): v is Record<string, any> =>
   typeof v === 'object' && v !== null;
 
-/**
- /**
  /** Data ISO real (AAAA-MM-DD). Sem isto, "9999-99-99" passava e, como o frescor
  * compara semana.fim como texto, uma cópia corrompida venceria para sempre e a
  * tela mostraria uma data absurda. */
- */
-const dataValida = (v: unknown): v is string => {
+ onst dataValida = (v: unknown): v is string => {
   if (typeof v !== 'string') return false;
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
   if (!m) return false;
