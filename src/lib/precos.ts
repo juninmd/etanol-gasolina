@@ -34,6 +34,27 @@ const preco = (n: unknown): n is number =>
 const objeto = (v: unknown): v is Record<string, any> =>
   typeof v === 'object' && v !== null;
 
+/**
+ /**
+ /** Data ISO real (AAAA-MM-DD). Sem isto, "9999-99-99" passava e, como o frescor
+ * compara semana.fim como texto, uma cópia corrompida venceria para sempre e a
+ * tela mostraria uma data absurda. */
+ */
+const dataValida = (v: unknown): v is string => {
+  if (typeof v !== 'string') return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (!m) return false;
+  const ano = Number(m[1]);
+  const mes = Number(m[2]);
+  const dia = Number(m[3]);
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  return (
+    d.getUTCFullYear() === ano &&
+    d.getUTCMonth() === mes - 1 &&
+    d.getUTCDate() === dia
+  );
+};
+
 /** Aceita só JSON no formato esperado; qualquer outra coisa vira null. */
 export function validarPrecos(dados: unknown): Precos | null {
   if (!objeto(dados) || !objeto(dados.semana) || !objeto(dados.brasil)) {
@@ -41,8 +62,8 @@ export function validarPrecos(dados: unknown): Precos | null {
   }
   const {semana, brasil, estados} = dados;
   const ok =
-    typeof semana.inicio === 'string' &&
-    typeof semana.fim === 'string' &&
+    dataValida(semana.inicio) &&
+    dataValida(semana.fim) && semana.inicio <= semana.fim &&
     preco(brasil.gasolina) &&
     preco(brasil.etanol) &&
     Array.isArray(estados) &&
