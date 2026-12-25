@@ -16,6 +16,21 @@ describe('validarPrecos', () => {
     expect(precos?.brasil.gasolina).toBeGreaterThan(0);
   });
 
+  it('rejeita semana com data impossível, invertida ou fora do ISO', () => {
+    expect(
+      validarPrecos({ ...dados, semana: { inicio: '9999-99-99', fim: '9999-99-99' } }),
+    ).toBeNull();
+    expect(
+      validarPrecos({ ...dados, semana: { inicio: '2026-02-23', fim: '2026-02-30' } }),
+    ).toBeNull();
+    expect(
+      validarPrecos({ ...dados, semana: { inicio: '2026-12-19', fim: '2026-12-13' } }),
+    ).toBeNull();
+    expect(
+      validarPrecos({ ...dados, semana: { inicio: '13/12/2026', fim: '19/12/2026' } }),
+    ).toBeNull();
+  });
+
   it('rejeita formatos inesperados', () => {
     expect(validarPrecos(null)).toBeNull();
     expect(validarPrecos({})).toBeNull();
