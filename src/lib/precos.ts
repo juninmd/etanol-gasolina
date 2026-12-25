@@ -37,7 +37,7 @@ const objeto = (v: unknown): v is Record<string, any> =>
  /** Data ISO real (AAAA-MM-DD). Sem isto, "9999-99-99" passava e, como o frescor
  * compara semana.fim como texto, uma cópia corrompida venceria para sempre e a
  * tela mostraria uma data absurda. */
- onst dataValida = (v: unknown): v is string => {
+ const dataValida = (v: unknown): v is string => {
   if (typeof v !== 'string') return false;
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
   if (!m) return false;
