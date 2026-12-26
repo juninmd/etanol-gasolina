@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="assets/icon.png" width="96" alt="Ícone do app: uma gota branca sobre fundo verde" />
+<img src="public/icon.svg" width="96" alt="Ícone do app: gota metade branca, metade âmbar, sobre fundo verde" />
 
 # Etanol ou Gasolina?
 
 <p align="center">
-  <img src="docs/readme/hero.png" alt="Banner ilustrativo do Etanol ou Gasolina? (mockup com dados fictícios)" width="100%">
+  <img src="docs/readme/hero.png" alt="Etanol ou gasolina? Preços da ANP para a sua cidade, a conta sai na hora." width="100%">
 </p>
 
 **Descubra em segundos se compensa abastecer com etanol ou gasolina — com preços da ANP para as 5.571 cidades do Brasil, medidos onde há pesquisa e estimados onde não há.**
@@ -148,7 +148,7 @@ Android e iOS: veja [docs/build-nativo.md](docs/build-nativo.md). O release atua
 pnpm build   # gera build/ com o subcaminho /etanol-gasolina/ (experiments.baseUrl no app.json)
 ```
 
-O workflow `.github/workflows/pages.yml` publica `build/` no GitHub Pages em https://juninmd.github.io/etanol-gasolina/ a cada push no `master` e depois de cada atualização de preços da ANP. Para desenvolvimento local, use `pnpm web`.
+O workflow `.github/workflows/pages.yml` publica `build/` no GitHub Pages em https://juninmd.github.io/etanol-gasolina/ a cada push no `master` e depois de cada atualização de preços da ANP. Para desenvolvimento local, use `pnpm web`. A página tem manifesto (`public/manifest.webmanifest`), então pode ser instalada na tela inicial pelo navegador; ela não tem service worker, e por isso a primeira abertura precisa de rede.
 
 ## Arquitetura
 
@@ -233,6 +233,7 @@ src/components/__tests__/Seletor.test.tsx
 scripts/__tests__/anp.test.js
 scripts/__tests__/cidades.test.js
 scripts/__tests__/historico.test.js
+scripts/__tests__/web-shell.test.js
 scripts/__tests__/xlsx.test.js
 ```
 
