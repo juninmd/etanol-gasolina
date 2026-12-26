@@ -55,7 +55,7 @@ describe('Seletor (acessibilidade)', () => {
           opcoes={cidades}
           placeholder="Escolha"
           rotulo="Cidade"
-          valor="franca"
+          valor=""
         />,
       );
     });
