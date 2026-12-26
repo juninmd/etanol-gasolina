@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import {normalizar} from '../lib/precos';
 import {base, useCores} from '../theme';
 
 export type Opcao = {valor: string; rotulo: string};
@@ -20,9 +21,6 @@ type Props = {
   desabilitado?: boolean;
   onChange: (valor: string) => void;
 };
-
-const semAcento = (t: string) =>
-  t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export default function Seletor({
   rotulo,
@@ -37,8 +35,10 @@ export default function Seletor({
   const [busca, setBusca] = useState('');
   const atual = opcoes.find((o) => o.valor === valor);
   const filtradas = useMemo(() => {
-    const termo = semAcento(busca);
-    return opcoes.filter((o) => semAcento(o.rotulo).includes(termo));
+    // normalizar também iguala hífen/apóstrofo/espaços: "sao joao del rei"
+    // acha "São João del-Rei" e um espaço no fim não esvazia a lista.
+    const termo = normalizar(busca);
+    return opcoes.filter((o) => normalizar(o.rotulo).includes(termo));
   }, [opcoes, busca]);
 
   const fechar = () => {
