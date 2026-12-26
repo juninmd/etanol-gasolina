@@ -6,6 +6,10 @@ type Props = {
   rotulo: string;
   valor: string;
   placeholder?: string;
+  /** Cor do combustível: marca o campo e liga o preço à resposta. */
+  marca?: string;
+  /** Preço: número grande, é o que a pessoa vem conferir. */
+  grande?: boolean;
   onChange: (texto: string) => void;
 };
 
@@ -13,12 +17,19 @@ export default function CampoNumero({
   rotulo,
   valor,
   placeholder,
+  marca,
+  grande,
   onChange,
 }: Props) {
   const cores = useCores();
   return (
     <View style={styles.caixa}>
-      <Text style={[base.rotulo, {color: cores.suave}]}>{rotulo}</Text>
+      <View style={styles.rotulo}>
+        {marca && <View style={[styles.marca, {backgroundColor: marca}]} />}
+        <Text style={[base.rotulo, styles.texto, {color: cores.suave}]}>
+          {rotulo}
+        </Text>
+      </View>
       <TextInput
         accessibilityLabel={rotulo}
         keyboardType="decimal-pad"
@@ -27,6 +38,7 @@ export default function CampoNumero({
         placeholderTextColor={cores.suave}
         style={[
           base.campo,
+          grande && styles.grande,
           {
             backgroundColor: cores.cartao,
             borderColor: cores.borda,
@@ -39,4 +51,17 @@ export default function CampoNumero({
   );
 }
 
-const styles = StyleSheet.create({caixa: {flex: 1}});
+const styles = StyleSheet.create({
+  // minWidth: na web o input tem largura própria e estouraria a linha em telas estreitas.
+  caixa: {flex: 1, minWidth: 0},
+  rotulo: {alignItems: 'center', flexDirection: 'row', gap: 6, marginBottom: 6},
+  marca: {borderRadius: 3, height: 10, width: 10},
+  texto: {marginBottom: 0},
+  grande: {
+    fontSize: 28,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700',
+    minHeight: 62,
+    minWidth: 0,
+  },
+});

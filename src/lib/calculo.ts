@@ -17,6 +17,10 @@ export type Resultado = {
   economiaPct: number;
   custoKmGasolina?: number;
   custoKmEtanol?: number;
+  /** Razão até a qual o etanol compensa: 0,70, ou a do consumo informado. */
+  limite: number;
+  /** Maior preço do etanol que ainda compensa com a gasolina no preço atual. */
+  precoLimiteEtanol: number;
   /** Só um dos consumos foi informado: a regra dos 70% foi usada no lugar do custo por km. */
   consumoIncompleto: boolean;
 };
@@ -65,6 +69,7 @@ export function compararCombustiveis(entrada: Entrada): Resultado | null {
     ? precoGasolina / consumoGasolina
     : undefined;
   const custoKmEtanol = usaConsumo ? precoEtanol / consumoEtanol : undefined;
+  const limite = usaConsumo ? consumoEtanol / consumoGasolina : LIMITE_ETANOL;
 
   // Sem o consumo real, assume que o etanol rende 70% da gasolina.
   const custoGasolina = custoKmGasolina ?? precoGasolina;
@@ -82,6 +87,8 @@ export function compararCombustiveis(entrada: Entrada): Resultado | null {
     economiaPct: (1 - barato / caro) * 100,
     custoKmGasolina,
     custoKmEtanol,
+    limite,
+    precoLimiteEtanol: precoGasolina * limite,
     consumoIncompleto,
   };
 }

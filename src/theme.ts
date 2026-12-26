@@ -9,6 +9,10 @@ const claro = {
   destaque: '#0a7d3b',
   destaqueTexto: '#ffffff',
   alerta: '#b45309',
+  etanol: '#0a7d3b',
+  etanolTexto: '#ffffff',
+  gasolina: '#b45309',
+  gasolinaTexto: '#ffffff',
 };
 
 const escuro: typeof claro = {
@@ -20,6 +24,10 @@ const escuro: typeof claro = {
   destaque: '#34c26b',
   destaqueTexto: '#06210f',
   alerta: '#f5a524',
+  etanol: '#34c26b',
+  etanolTexto: '#06210f',
+  gasolina: '#f5a524',
+  gasolinaTexto: '#2b1700',
 };
 
 export const useCores = () => (useColorScheme() === 'dark' ? escuro : claro);
