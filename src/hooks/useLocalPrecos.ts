@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {precoParaTexto, resolverPreco, temPreco} from '../lib/precos';
+import {guardar, lerGuardado} from '../services/guardado.service';
 import {Carregamento, carregarPrecos} from '../services/precos.service';
 
 export const BRASIL = 'BR';
@@ -30,18 +31,32 @@ export default function useLocalPrecos() {
 
   useEffect(() => {
     let ativo = true;
-    carregarPrecos().then((carregado) => {
-      if (ativo) {
+    Promise.all([carregarPrecos(), lerGuardado('local')]).then(
+      ([carregado, salvo]) => {
+        if (!ativo) {
+          return;
+        }
         setDados(carregado);
-        const {gasolina: g, etanol: e} = carregado.precos.brasil;
+        // Volta para onde a pessoa abastece; um local que saiu da lista é ignorado.
+        const estadoSalvo = carregado.precos.estados.find(
+          (item) => item.uf === salvo?.uf,
+        );
+        const cidadeSalva = estadoSalvo?.municipios.find(
+          (m) => m.nome === salvo?.cidade,
+        );
+        setUf(estadoSalvo?.uf ?? null);
+        setCidade(cidadeSalva?.nome ?? null);
+        const {gasolina: g, etanol: e} = estadoSalvo
+          ? resolverPreco(estadoSalvo, cidadeSalva)
+          : carregado.precos.brasil;
         if (!digitado.current.gasolina) {
           setGasolina(precoParaTexto(g));
         }
         if (!digitado.current.etanol) {
           setEtanol(precoParaTexto(e));
         }
-      }
-    });
+      },
+    );
     return () => {
       ativo = false;
     };
@@ -75,6 +90,7 @@ export default function useLocalPrecos() {
     setCidade(null);
     const escolhido = precos?.estados.find((e) => e.uf === valor);
     setUf(escolhido ? valor : null);
+    guardar('local', escolhido ? {uf: valor, cidade: null} : null);
     const referencia = escolhido ?? precos?.brasil;
     if (referencia) {
       preencher(referencia.gasolina, referencia.etanol);
@@ -87,6 +103,7 @@ export default function useLocalPrecos() {
     setCidade(nome);
     const escolhida = estado?.municipios.find((m) => m.nome === nome);
     if (estado && escolhida) {
+      guardar('local', {uf: estado.uf, cidade: nome});
       const {gasolina: g, etanol: e} = resolverPreco(estado, escolhida);
       preencher(g, e);
     }
