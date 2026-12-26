@@ -202,7 +202,7 @@ O fluxo é curto: `useLocalPrecos` pede os preços, preenche os campos e `App.ts
 
 - O `AndroidManifest` do Expo só concede `android.permission.INTERNET`; permissões de armazenamento, sobreposição e vibração são explicitamente removidas com `tools:node="remove"`. O app **não** pede localização, câmera ou contatos.
 - As únicas chamadas de rede são dois `GET` em `raw.githubusercontent.com`: `data/precos.json` e `data/postos/<UF>.json` do próprio repositório.
-- Não há login, analytics, anúncios, crash reporting ou backend próprio. Os valores digitados ficam em memória e não são persistidos.
+- Não há login, analytics, anúncios, crash reporting ou backend próprio. O app guarda só no aparelho o último estado e cidade e o consumo do carro (`src/services/guardado.service.ts`); os preços digitados não são guardados.
 - A cópia de preços embutida no bundle garante que a comparação funcione offline; a lista de postos fica indisponível sem rede.
 - A aba Últimas semanas acrescenta um terceiro `GET`, em `data/historico/<UF>.json`, só quando é aberta.
 

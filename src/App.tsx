@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -15,6 +15,7 @@ import ResultadoCard from './components/ResultadoCard';
 import Seletor from './components/Seletor';
 import {compararCombustiveis, lerNumero} from './lib/calculo';
 import {formatarSemana} from './lib/precos';
+import useConsumo from './hooks/useConsumo';
 import useLocalPrecos, {BRASIL} from './hooks/useLocalPrecos';
 import usePostos from './hooks/usePostos';
 import {Carregamento} from './services/precos.service';
@@ -36,8 +37,7 @@ export default function App() {
   const local = useLocalPrecos();
   const {dados, estado, uf, cidade, gasolina, etanol} = local;
   const postos = usePostos(uf, cidade);
-  const [kmGasolina, setKmGasolina] = useState('');
-  const [kmEtanol, setKmEtanol] = useState('');
+  const {kmGasolina, kmEtanol, setKmGasolina, setKmEtanol} = useConsumo();
 
   const resultado = compararCombustiveis({
     precoGasolina: lerNumero(gasolina),
