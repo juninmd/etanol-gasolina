@@ -63,9 +63,11 @@ export default function Seletor({
           desabilitado ? styles.desabilitado : null,
         ]}>
         <Text
+          numberOfLines={1}
           style={[styles.valor, {color: atual ? cores.texto : cores.suave}]}>
           {atual?.rotulo ?? placeholder}
         </Text>
+        <View style={[styles.seta, {borderColor: cores.suave}]} />
       </Pressable>
 
       <Modal animationType="slide" visible={aberto} onRequestClose={fechar}>
@@ -123,10 +125,18 @@ export default function Seletor({
 }
 
 const styles = StyleSheet.create({
-  caixa: {marginBottom: 14},
-  botao: {justifyContent: 'center'},
+  caixa: {flex: 1, minWidth: 0},
+  botao: {alignItems: 'center', flexDirection: 'row', gap: 8},
+  seta: {
+    borderBottomWidth: 2,
+    borderRightWidth: 2,
+    height: 8,
+    marginTop: -4,
+    transform: [{rotate: '45deg'}],
+    width: 8,
+  },
   desabilitado: {opacity: 0.5},
-  valor: {fontSize: 18},
+  valor: {flex: 1, fontSize: 16},
   modal: {flex: 1, padding: 16, paddingTop: 48},
   titulo: {fontSize: 20, fontWeight: '700', marginBottom: 12},
   vazio: {padding: 16},

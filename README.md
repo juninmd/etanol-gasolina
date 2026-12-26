@@ -39,6 +39,7 @@ App feito em Expo SDK 58 / React Native 0.88 (React 19) que roda em Android, iOS
 - **Preenchimento automático.** Ao abrir, usa a média nacional; ao escolher o estado, a média do estado; ao escolher a cidade, o preço dela.
 - **Estimativa transparente.** Se a cidade não foi pesquisada, usa a cidade pesquisada mais próxima do mesmo estado (até 150 km) e avisa que é estimativa; sem vizinha no raio, cai para a média do estado ou da região.
 - **Dois critérios.** Sem consumo informado, vale a regra dos 70%. Com km/l dos dois combustíveis, compara o custo real por quilômetro.
+- **Preço limite.** Mostra até quanto o etanol compensa com a gasolina no preço atual (preço da gasolina × 0,70, ou × a razão entre os consumos informados) e um medidor de quão perto a conta está de virar.
 - **Postos.** Mostra até 10 postos da cidade, ordenados pelo custo efetivo; tocar em um posto joga os preços dele na comparação.
 - **Entrada brasileira.** Aceita `5,89`, `5.89` e `1.234,50`; a saída usa vírgula decimal e `R$`.
 - **Últimas semanas.** Mostra, por estado ou cidade, a razão entre os preços nas últimas 12 semanas pesquisadas. Precisa de internet.
@@ -168,7 +169,7 @@ flowchart LR
 src/
   Raiz.tsx                abas: Calculadora, Últimas semanas, Teto do etanol
   App.tsx                 tela única (seletores, campos, resultado, postos)
-  components/             Seletor, CampoNumero, ResultadoCard, ListaPostos
+  components/             Seletor, CampoNumero, ResultadoCard, Medidor, ListaPostos
   hooks/
     useLocalPrecos.ts     carrega preços, estado/cidade e valores digitados
     usePostos.ts          postos da UF filtrando pela cidade
@@ -227,6 +228,7 @@ src/services/__tests__/postos.service.test.ts
 src/__tests__/app.smoke.test.tsx
 src/__tests__/app.edicao.test.tsx
 src/components/__tests__/ListaPostos.test.tsx
+src/components/__tests__/Medidor.test.tsx
 src/components/__tests__/ResultadoCard.test.tsx
 src/components/__tests__/ResultadoCardEmpate.test.tsx
 src/components/__tests__/Seletor.test.tsx
@@ -248,13 +250,10 @@ scripts/__tests__/xlsx.test.js
 
 ## Imagens
 
-> [!NOTE]
-> **Mockups ilustrativos.** As telas abaixo foram geradas em HTML com dados fictícios (Playwright) e não são capturas de uma instalação real.
-
 <p align="center">
-  <img src="docs/readme/calculator.png" alt="Cálculo por cidade — mockup ilustrativo com dados fictícios" width="100%">
+  <img src="docs/readme/calculator.png" alt="Tela do app com Franca (SP) escolhida: etanol compensa até R$ 4,60, campos de preço, estado, cidade e consumo, e a lista dos postos mais baratos" width="100%">
   <br>
-  <sub>Cálculo por cidade — dados fictícios.</sub>
+  <sub>Versão web com Franca (SP) escolhida, preços da ANP embutidos no app.</sub>
 </p>
 
 

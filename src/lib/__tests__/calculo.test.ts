@@ -94,3 +94,22 @@ describe('melhorPelaRegra', () => {
     expect(melhorPelaRegra(5.0, 3.4)).toBe('etanol');
   });
 });
+
+describe('preço limite do etanol', () => {
+  it('é 70% da gasolina sem consumo informado', () => {
+    const r = compararCombustiveis({precoGasolina: 6.57, precoEtanol: 4.31});
+    expect(r?.limite).toBe(0.7);
+    expect(r?.precoLimiteEtanol).toBeCloseTo(4.599, 3);
+  });
+
+  it('usa o rendimento do carro quando os dois consumos são informados', () => {
+    const entrada = {precoGasolina: 6, consumoGasolina: 12, consumoEtanol: 9};
+    const limite = compararCombustiveis({...entrada, precoEtanol: 4})!;
+    expect(limite.precoLimiteEtanol).toBeCloseTo(4.5);
+    // O limite tem de concordar com a recomendação dos dois lados.
+    const melhor = (precoEtanol: number) =>
+      compararCombustiveis({...entrada, precoEtanol})?.melhor;
+    expect(melhor(4.49)).toBe('etanol');
+    expect(melhor(4.51)).toBe('gasolina');
+  });
+});
