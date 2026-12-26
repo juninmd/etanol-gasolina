@@ -24,7 +24,7 @@ Etanol ou Gasolina?: an Expo / React Native app with three tabs (Android, iOS an
 - `src/services/`: access to price data. `src/__tests__/`: app-level tests. Unit tests sit in `__tests__/` next to their module
 - `scripts/`: data pipeline (ANP, IBGE municipalities, gas stations, history), Node 22.5+ for `node:sqlite`. Generates everything in `data/` except `municipios.json`; `data/historico/<UF>.json` is the export of `historico.sqlite` that the app reads
 - `data/`: bundled price and municipality data (`precos.json`, `municipios.json`, `postos/`, `historico.sqlite`)
-- `android/`, `ios/`: native projects. `public/`: web shell
+- `android/`, `ios/`: native projects. `public/`: web shell, manifest and `icon.svg`, the logo source. The PNGs in `assets/`, `android/**/res`, `ios/**/Images.xcassets` and `public/icons/` are drawn from it: change them together
 
 ## Conventions
 

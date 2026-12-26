@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="theme-color" content="#000000" />
-    <title>Etanol App</title>
+    <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10151c" media="(prefers-color-scheme: dark)" />
+    <title>Etanol ou gasolina? Veja qual compensa na sua cidade</title>
+    <meta name="description" content="Compare etanol e gasolina com os preços da ANP para a sua cidade e veja na hora qual compensa." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Etanol ou gasolina?" />
+    <meta property="og:description" content="Preços da ANP para a sua cidade. A conta sai na hora." />
+    <meta property="og:url" content="https://juninmd.github.io/etanol-gasolina/" />
+    <meta property="og:image" content="https://juninmd.github.io/etanol-gasolina/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Caminhos relativos: o site publicado fica em /etanol-gasolina/ e o de desenvolvimento em /. -->
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <style>
       /* Ensure full height for React Native Web */
       html, body, #root {
@@ -12,10 +25,18 @@
         display: flex;
         flex-direction: column;
       }
+      /* Same background as src/theme.ts, so the dark theme does not flash white. */
+      body {
+        margin: 0;
+        background: #f5f7fa;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { background: #10151c; }
+      }
     </style>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>Este app precisa de JavaScript para calcular. Ative o JavaScript e recarregue a página.</noscript>
     <div id="root"></div>
   </body>
 </html>

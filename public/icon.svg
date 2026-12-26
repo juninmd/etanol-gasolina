@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Etanol ou Gasolina?">
+  <rect width="512" height="512" rx="112" fill="#0a7d3b"/>
+  <g>
+    <path fill="#fff" d="M256 84C256 84 124 238 124 328A132 132 0 0 0 388 328C388 238 256 84 256 84Z"/>
+    <path fill="#ffb224" d="M256 84C256 84 388 238 388 328A132 132 0 0 1 256 460C184 440 172 342 256 290C334 242 300 160 256 84Z"/>
+  </g>
+</svg>
