@@ -1,8 +1,10 @@
 // Histórico semanal de preços em SQLite (data/historico.sqlite).
 // Usa node:sqlite, que exige Node 22.5+.
+const fs = require('fs');
 const path = require('path');
 
 const ARQUIVO = path.join(__dirname, '..', 'data', 'historico.sqlite');
+const PASTA_TENDENCIAS = path.join(__dirname, '..', 'data', 'historico');
 
 const ESQUEMA = `
 CREATE TABLE IF NOT EXISTS semanas (
@@ -90,6 +92,40 @@ function registrarSemana(db, dados) {
 }
 
 /**
+ * Últimas `limite` semanas por UF, no formato de data/historico/<UF>.json:
+ * {semanas: [inicio], locais: {cidade: [[gasolina, etanol] | null]}}.
+ * A cidade vazia é a média do estado; a UF "BR" é a média do Brasil.
+ */
+function montarTendencias(db, limite = 12) {
+  const semanas = db
+    .prepare('SELECT inicio FROM semanas ORDER BY inicio DESC LIMIT ?')
+    .all(limite)
+    .map((s) => s.inicio)
+    .reverse();
+  const porUf = {};
+  const linhas = db
+    .prepare('SELECT * FROM precos WHERE inicio >= ? ORDER BY uf, cidade')
+    .all(semanas[0] ?? '');
+  for (const {inicio, uf, cidade, gasolina, etanol} of linhas) {
+    const {locais} = (porUf[uf || 'BR'] ??= {semanas, locais: {}});
+    locais[cidade] ??= semanas.map(() => null);
+    locais[cidade][semanas.indexOf(inicio)] = [gasolina, etanol];
+  }
+  return porUf;
+}
+
+/** Grava um JSON por UF em `pasta`; o app lê esses arquivos. */
+function gravarTendencias(db, pasta = PASTA_TENDENCIAS) {
+  fs.mkdirSync(pasta, {recursive: true});
+  for (const [uf, tendencia] of Object.entries(montarTendencias(db))) {
+    fs.writeFileSync(
+      path.join(pasta, `${uf}.json`),
+      `${JSON.stringify(tendencia)}\n`,
+    );
+  }
+}
+
+/**
  * Registra no histórico as semanas de `links` que ainda não estão lá.
  * `carregar(link)` devolve os dados da semana. Uma semana isolada que falha
  * é ignorada, mas se todas falharem rejeita: senão o job diário ficaria verde
@@ -121,4 +157,6 @@ module.exports = {
   preencherHistorico,
   registrarSemana,
   linhasDaSemana,
+  montarTendencias,
+  gravarTendencias,
 };
